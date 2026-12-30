@@ -19,7 +19,7 @@
 
 ---
 
-## 🎯 Por que usar o Commiter?
+## Por que usar o Commiter?
 
 Chega de repetir `git init`, abrir o navegador para criar repositório, copiar URL, configurar `remote origin`, criar `.gitignore`, `git add .`, `git commit` e `git push` toda vez que começa um projeto novo.
 
@@ -27,22 +27,22 @@ O **Commiter** automatiza todo o ciclo de vida do Git e da API do GitHub diretam
 
 ---
 
-## ✨ Recursos
+## Recursos
 
-- 🚀 **Criação Zero-Friction:** Se a pasta ainda não tem repositório no GitHub, ele cria automaticamente (na sua conta pessoal ou em qualquer organização sua), vincula o `origin` e sobe os arquivos.
-- 📋 **Suporte a Templates (`-t`):** Gere repositórios novos já clonando a estrutura de qualquer *Template Repository* seu ou da sua organização.
-- 🌿 **Branches Personalizadas (`-B`):** Defina sua branch padrão global (`main`, `master`, `dev`) ou alterne de branch na hora do envio.
-- 🛡️ **Segurança Integrada:**
+- **Criação Zero-Friction:** Se a pasta ainda não tem repositório no GitHub, ele cria automaticamente (na sua conta pessoal ou em qualquer organização sua), vincula o `origin` e sobe os arquivos.
+- **Suporte a Templates (`-t`):** Gere repositórios novos já clonando a estrutura de qualquer *Template Repository* seu ou da sua organização.
+- **Branches Personalizadas (`-B`):** Defina sua branch padrão global (`main`, `master`, `dev`) ou alterne de branch na hora do envio.
+- **Segurança Integrada:**
   - Bloqueia execuções acidentais na sua pasta `$HOME` ou na raiz `/`.
   - Alerta antes de subir arquivos próximos ao limite de **100 MB** do GitHub.
   - Gera um `.gitignore` automático (`.env`, `node_modules`, `__pycache__`, chaves `.pem`, etc.) caso a pasta ainda não possua um.
   - Suporte a envio forçado seguro com `--force-with-lease` (`-f`).
-- ⚡ **Autocomplete Inteligente (Bash & Zsh):** Pressione `Tab` para completar comandos, flags, branches, suas organizações do GitHub e seus repositórios *template* com cache local automático.
-- 🔄 **Auto-Update (`commiter u`):** Notifica discretamente quando há uma nova versão disponível e atualiza tudo com um único comando.
+- **Autocomplete Inteligente (Bash & Zsh):** Pressione `Tab` para completar comandos, flags, branches, suas organizações do GitHub e seus repositórios *template* com cache local automático.
+- **Auto-Update (`commiter u`):** Notifica discretamente quando há uma nova versão disponível e atualiza tudo com um único comando.
 
 ---
 
-## 📦 Instalação Rápida
+## Instalação Rápida
 
 Instale em qualquer distribuição Linux (Ubuntu, Debian, Arch, Fedora, WSL, etc.) sem precisar de `sudo` rodando apenas uma linha:
 
@@ -69,17 +69,17 @@ bash install.sh
 
 ---
 
-## 🔑 Autenticação
+## Autenticação
 
 O Commiter funciona de duas formas (você só precisa configurar **uma** delas):
 
-1. **GitHub CLI (`gh`) — Recomendado:** Se você já usa o `gh auth login`, o Commiter detecta e usa sua sessão automaticamente.
-2. **Personal Access Token (PAT):** Salve seu token no menu interativo (`commiter config` → opção `10`) ou diretamente em `~/.config/commiter/token`.
+1. **GitHub CLI (`gh`):** Se você já usa o `gh auth login`, o Commiter detecta e usa sua sessão automaticamente.
+2. **Personal Access Token (PAT) (minha preferencia):** Salve seu token no menu interativo (`commiter config` → opção `10`) ou diretamente em `~/.config/commiter/token`.
    - *Escopos necessários:* `repo` e `read:org` (para listar suas organizações e templates).
 
 ---
 
-## 🚀 Exemplos de Uso
+## Exemplos de Uso
 
 ### 1. Subir um projeto novo ou atualizar um existente
 ```bash
@@ -115,7 +115,7 @@ commiter -f "fix: corrige histórico de commits"
 
 ---
 
-## 🛠️ Comandos e Flags
+## Comandos e Flags
 
 ### Comandos
 
@@ -145,7 +145,7 @@ commiter -f "fix: corrige histórico de commits"
 
 ---
 
-## ⚙️ Configuração
+## Configuração
 
 Todas as preferências ficam armazenadas de forma limpa em `~/.config/commiter/`:
 
@@ -164,7 +164,7 @@ Você pode personalizar qualquer comportamento rodando `commiter config` no term
 
 ---
 
-## 🤝 Contribuição
+## Contribuição
 
 Contribuições, issues e sugestões de novos recursos são muito bem-vindas!
 
