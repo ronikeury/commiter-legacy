@@ -42,7 +42,7 @@ O **Commiter** automatiza todo o ciclo de vida do Git e da API do GitHub diretam
 
 ---
 
-## Instalação Rápida
+## -Instalação Rápida
 
 Instale em qualquer distribuição Linux (Ubuntu, Debian, Arch, Fedora, WSL, etc.) sem precisar de `sudo` rodando apenas uma linha:
 
