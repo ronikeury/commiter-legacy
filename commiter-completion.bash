@@ -27,7 +27,6 @@ _commiter_get_cached_list() {
         fi
     fi
 
-    # Verifica se o cache existe, não está vazio e tem menos de 24h
     local atualizar_cache=1
     if [ -s "$cache_file" ]; then
         local agora mod_time
@@ -96,16 +95,14 @@ _commiter_completions() {
     cur="${COMP_WORDS[COMP_CWORD]}"
     prev="${COMP_WORDS[COMP_CWORD-1]}"
 
-    local comandos="status pull sync config"
-    local opcoes="-o --org -t --template -B --branch -p --private -P --public -b --open -f --force --no-gitignore -h --help"
+    local comandos="status pull sync config update u"
+    local opcoes="-o --org -t --template -B --branch -p --private -P --public -b --open -f --force --no-gitignore -v --version -h --help"
 
-    # Completa subcomandos de 'config'
     if [ "$prev" = "config" ]; then
         COMPREPLY=( $(compgen -W "nano edit" -- "$cur") )
         return 0
     fi
 
-    # Completa organizações para '-o' ou '--org'
     if [ "$prev" = "-o" ] || [ "$prev" = "--org" ]; then
         local orgs
         orgs=$(_commiter_get_cached_list "orgs")
@@ -113,7 +110,6 @@ _commiter_completions() {
         return 0
     fi
 
-    # Completa repositórios template para '-t' ou '--template'
     if [ "$prev" = "-t" ] || [ "$prev" = "--template" ]; then
         local tpls
         tpls=$(_commiter_get_cached_list "templates")
@@ -121,7 +117,6 @@ _commiter_completions() {
         return 0
     fi
 
-    # Completa branches locais + sugestões comuns para '-B' ou '--branch'
     if [ "$prev" = "-B" ] || [ "$prev" = "--branch" ]; then
         local branches="main master dev develop staging"
         if [ -d ".git" ]; then
@@ -133,19 +128,16 @@ _commiter_completions() {
         return 0
     fi
 
-    # Sugere flags se começar com '-'
     if [[ "$cur" == -* ]]; then
         COMPREPLY=( $(compgen -W "$opcoes" -- "$cur") )
         return 0
     fi
 
-    # Na primeira posição, sugere comandos e flags
     if [ "$COMP_CWORD" -eq 1 ]; then
         COMPREPLY=( $(compgen -W "$comandos $opcoes" -- "$cur") )
         return 0
     fi
 
-    # Nas demais posições, sugere apenas flags
     COMPREPLY=( $(compgen -W "$opcoes" -- "$cur") )
     return 0
 }

@@ -1,10 +1,15 @@
 #!/bin/bash
 
+COMMITER_VERSION="1.1.0"
+REPO_SLUG="ronikeury/commiter"
+RAW_BASE_URL="https://raw.githubusercontent.com/${REPO_SLUG}/main"
+
 CONFIG_DIR="$HOME/.config/commiter"
 CONFIG_FILE="$CONFIG_DIR/config"
 TOKEN_FILE="$CONFIG_DIR/token"
 ORGS_CACHE_FILE="$CONFIG_DIR/orgs_cache"
 TEMPLATES_CACHE_FILE="$CONFIG_DIR/templates_cache"
+VERSION_CACHE_FILE="$CONFIG_DIR/latest_version"
 GLOBAL_GITIGNORE="$CONFIG_DIR/gitignore_template"
 API_BASE="https://api.github.com"
 
@@ -102,6 +107,7 @@ localizar_token() {
     fi
 }
 
+# Atualiza caches de orgs, templates e checa versão remota em segundo plano (sem atrasar o comando)
 atualizar_caches() {
     local token_atual
     token_atual=$(localizar_token)
@@ -133,13 +139,80 @@ atualizar_caches() {
         if [ -n "$fetched_templates" ]; then
             printf '%s\n' "$fetched_templates" > "${TEMPLATES_CACHE_FILE}.tmp" && mv "${TEMPLATES_CACHE_FILE}.tmp" "$TEMPLATES_CACHE_FILE"
         fi
+
+        # Verifica versão mais recente no repositório remoto (máx 1 vez a cada 6 horas)
+        local checar_ver=1
+        if [ -f "$VERSION_CACHE_FILE" ]; then
+            local agora mod_time
+            agora=$(date +%s)
+            mod_time=$(stat -c %Y "$VERSION_CACHE_FILE" 2>/dev/null || stat -f %m "$VERSION_CACHE_FILE" 2>/dev/null || echo 0)
+            [ $((agora - mod_time)) -lt 21600 ] && checar_ver=0
+        fi
+
+        if [ "$checar_ver" -eq 1 ]; then
+            local remote_ver
+            remote_ver=$(curl -fsSL --max-time 4 "${RAW_BASE_URL}/commiter.sh" 2>/dev/null | \
+                grep -m1 '^COMMITER_VERSION=' | cut -d'"' -f2 | tr -d '[:space:]')
+            if [ -n "$remote_ver" ]; then
+                printf '%s\n' "$remote_ver" > "${VERSION_CACHE_FILE}.tmp" && mv "${VERSION_CACHE_FILE}.tmp" "$VERSION_CACHE_FILE"
+            fi
+        fi
     ) >/dev/null 2>&1 &
 }
+
+# Compara versões semânticas (retorna 0 se $1 > $2)
+versao_maior() {
+    [ "$1" = "$2" ] && return 1
+    local maior
+    maior=$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1)
+    [ "$maior" = "$1" ]
+}
+
+notificar_atualizacao() {
+    if [ -s "$VERSION_CACHE_FILE" ]; then
+        local remote_ver
+        remote_ver=$(tr -d '[:space:]' < "$VERSION_CACHE_FILE" 2>/dev/null)
+        if [ -n "$remote_ver" ] && versao_maior "$remote_ver" "$COMMITER_VERSION"; then
+            echo ""
+            echo "💡 Nova atualização disponível para o commiter: v${remote_ver} (atual: v${COMMITER_VERSION})."
+            echo "   Rode 'commiter update' ou 'commiter u' para atualizar automaticamente."
+        fi
+    fi
+}
+
+# Subcomando: commiter update | u
+if [ "$1" = "update" ] || [ "$1" = "u" ]; then
+    echo "=== Atualizando Commiter a partir de ${REPO_SLUG} ==="
+    if ! command -v curl &> /dev/null; then
+        echo "ERRO: O comando 'curl' não está instalado nesta máquina."
+        exit 1
+    fi
+
+    # Limpa cache de versão antes de atualizar
+    rm -f "$VERSION_CACHE_FILE"
+
+    if curl -fsSL "${RAW_BASE_URL}/install.sh" | bash; then
+        echo ""
+        echo "Dica: Rode 'source ~/.bashrc' (ou 'source ~/.zshrc') se o autocomplete também foi atualizado."
+        exit 0
+    else
+        echo "ERRO: Falha ao baixar ou executar o instalador remoto em ${RAW_BASE_URL}/install.sh."
+        echo "Verifique se o repositório '${REPO_SLUG}' está público no GitHub e possui o arquivo 'install.sh' na branch 'main'."
+        exit 1
+    fi
+fi
+
+# Subcomando: commiter --version | -v
+if [ "$1" = "--version" ] || [ "$1" = "-v" ]; then
+    echo "commiter v${COMMITER_VERSION} (${REPO_SLUG})"
+    notificar_atualizacao
+    exit 0
+fi
 
 menu_config() {
     while true; do
         echo ""
-        echo "=== Configurações do Commiter ($CONFIG_FILE) ==="
+        echo "=== Configurações do Commiter v${COMMITER_VERSION} ($CONFIG_FILE) ==="
         echo "  1) Nome padrão Git:         ${DEFAULT_GIT_NAME:-"(não definido)"}"
         echo "  2) Email padrão Git:        ${DEFAULT_GIT_EMAIL:-"(não definido)"}"
         echo "  3) Dono/Org padrão:         ${DEFAULT_OWNER:-"(perguntar sempre)"}"
@@ -209,6 +282,7 @@ menu_config() {
                 source "$CONFIG_FILE"
                 ;;
             0)
+                notificar_atualizacao
                 exit 0
                 ;;
             *)
@@ -237,10 +311,11 @@ fi
 # Subcomando: commiter status
 if [ "$1" = "status" ]; then
     atualizar_caches
-    echo "=== Status do Commiter ==="
+    echo "=== Status do Commiter v${COMMITER_VERSION} ==="
     echo "Pasta atual: $(pwd)"
     if [ ! -d ".git" ]; then
         echo "Status Git:  Não é um repositório Git ainda (será criado na branch '${DEFAULT_BRANCH:-main}')."
+        notificar_atualizacao
         exit 0
     fi
 
@@ -267,6 +342,7 @@ if [ "$1" = "status" ]; then
         echo "Arquivos modificados/novos:"
         git status --short
     fi
+    notificar_atualizacao
     exit 0
 fi
 
@@ -299,6 +375,7 @@ if [ "$1" = "pull" ] || [ "$1" = "sync" ]; then
         git pull --rebase origin "$BRANCH"
     fi
     echo "=== Sincronização concluída! ==="
+    notificar_atualizacao
     exit 0
 fi
 
@@ -314,6 +391,7 @@ MENSAGEM_COMMIT=""
 
 show_help() {
     cat << EOF
+Commiter v${COMMITER_VERSION} — Automação rápida de repositórios GitHub
 Uso: commiter [comando|opções] ["mensagem do commit"]
 
 Comandos:
@@ -322,6 +400,7 @@ Comandos:
   pull | sync            Apenas baixa atualizações remotas do GitHub para sua pasta (git pull --rebase)
   config                 Abre o menu interativo de configurações
   config nano            Abre ~/.config/commiter/config diretamente no nano
+  update | u             Atualiza o commiter para a versão mais recente direto do GitHub
 
 Opções:
   -o, --org <nome>       Define o dono/organização sem menu (ex: -o keurynbackup ou -o user)
@@ -332,6 +411,7 @@ Opções:
   -b, --open             Abre o repositório no navegador após o push
   -f, --force            Força o envio com segurança (--force-with-lease) sem fazer pull antes
       --no-gitignore     Não cria .gitignore automático caso a pasta não tenha um
+  -v, --version          Mostra a versão instalada
   -h, --help             Mostra esta ajuda
 
 Arquivos em $CONFIG_DIR:
@@ -340,7 +420,9 @@ Arquivos em $CONFIG_DIR:
   - gitignore_template   Modelo padrão de .gitignore
   - orgs_cache           Cache automático de organizações para o autocomplete
   - templates_cache      Cache automático de repositórios template para o autocomplete
+  - latest_version       Cache da verificação de atualização
 EOF
+    notificar_atualizacao
     exit 0
 }
 
@@ -378,6 +460,10 @@ while [[ $# -gt 0 ]]; do
             USE_GITIGNORE="false"
             shift
             ;;
+        -v|--version)
+            echo "commiter v${COMMITER_VERSION}"
+            exit 0
+            ;;
         -h|--help)
             show_help
             ;;
@@ -395,7 +481,7 @@ done
 [ -z "$MENSAGEM_COMMIT" ] && MENSAGEM_COMMIT="feat: atualiza arquivos e pastas do projeto"
 NOME_PASTA=$(basename "$(pwd)" | tr -d '\n')
 
-# Atualiza caches de orgs e templates em segundo plano
+# Atualiza caches de orgs, templates e versão em segundo plano
 atualizar_caches
 
 echo "=== Iniciando envio da pasta: $NOME_PASTA ==="
@@ -481,7 +567,6 @@ if [ -z "$REPO_URL" ]; then
         DONO_SELECIONADO=""
         USUARIO_ATUAL=""
 
-        # Descobre o login do usuário atual para resolver 'user/' em templates ou dono
         if command -v gh &> /dev/null && gh auth status &> /dev/null; then
             USUARIO_ATUAL=$(gh api user --jq '.login' 2>/dev/null)
         elif [ -n "$TOKEN" ]; then
@@ -532,7 +617,7 @@ if [ -z "$REPO_URL" ]; then
             DONO_SELECIONADO="${DONOS[$INDICE]}"
         fi
 
-        # Define visibilidade (config, flag ou pergunta)
+        # Define visibilidade
         if [ "$VIS_FLAG" = "public" ]; then
             PRIVADO="false"
             GH_FLAG="--public"
@@ -550,7 +635,7 @@ if [ -z "$REPO_URL" ]; then
             fi
         fi
 
-        # Resolve formato do template se fornecido (ex: "user/molde" ou "molde" -> "dono/molde")
+        # Resolve formato do template
         TEMPLATE_RESOLVIDO=""
         if [ -n "$TEMPLATE_FLAG" ]; then
             if [[ "$TEMPLATE_FLAG" == user/* ]]; then
@@ -566,7 +651,6 @@ if [ -z "$REPO_URL" ]; then
             fi
         fi
 
-        # Define URL da API e alvo do gh
         if [ "$DONO_SELECIONADO" = "USER" ]; then
             API_URL="${API_BASE}/user/repos"
             GH_REPO_TARGET="$NOME_PASTA"
@@ -613,7 +697,6 @@ if [ -z "$REPO_URL" ]; then
                 echo "ERRO: Faça login no 'gh auth login' ou salve seu token em $TOKEN_FILE."
                 exit 1
             fi
-            # Aguarda 2 segundos para o GitHub finalizar o clone interno do template
             sleep 2
 
         # Caso B: Criação padrão de repositório vazio
@@ -681,7 +764,7 @@ else
     git commit -m "$MENSAGEM_COMMIT"
 fi
 
-# 9. Sincroniza novidades remotas (se não for --force e não vier de template) e envia (push)
+# 9. Sincroniza novidades remotas e envia (push)
 PUSH_ARGS=(-u)
 if [ "$FORCE_PUSH" = "true" ]; then
     echo "[5/5] Enviando arquivos com --force-with-lease (reescrevendo histórico remoto)..."
@@ -725,3 +808,4 @@ if [ "$OPEN_BROWSER" = "true" ]; then
 fi
 
 echo "=== Concluído! ==="
+notificar_atualizacao
