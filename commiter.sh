@@ -1,6 +1,6 @@
 #!/bin/bash
 
-COMMITER_VERSION="1.1.0"
+COMMITER_VERSION="1.1.1"
 REPO_SLUG="ronikeury/commiter"
 RAW_BASE_URL="https://raw.githubusercontent.com/${REPO_SLUG}/main"
 
