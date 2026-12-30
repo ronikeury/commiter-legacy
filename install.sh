@@ -85,3 +85,4 @@ echo "Comandos úteis:"
 echo "  - Recarregar terminal:  source ~/.bashrc   (ou source ~/.zshrc)"
 echo "  - Configurar preferências: commiter config"
 echo "  - Atualizar no futuro:  commiter update   (ou commiter u)"
+#linha de teste
