@@ -9,11 +9,11 @@
 [![GitHub API](https://img.shields.io/badge/GitHub-API_v3_%7C_GH_CLI-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ronikeury/commiter)
 [![License](https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge)](https://github.com/ronikeury/commiter)
 
-[Instalação Rápida](#-instalação-rápida) •
-[Recursos](#-recursos) •
-[Exemplos de Uso](#-exemplos-de-uso) •
-[Comandos e Flags](#-comandos-e-flags) •
-[Configuração](#-configuração)
+[Instalação Rápida](#instalação-rápida) •
+[Recursos](#recursos) •
+[Exemplos de Uso](#exemplos-de-uso) •
+[Comandos e Flags](#comandos-e-flags) •
+[Configuração](#configuração)
 
 </div>
 
@@ -42,7 +42,7 @@ O **Commiter** automatiza todo o ciclo de vida do Git e da API do GitHub diretam
 
 ---
 
-## -Instalação Rápida
+## Instalação Rápida
 
 Instale em qualquer distribuição Linux (Ubuntu, Debian, Arch, Fedora, WSL, etc.) sem precisar de `sudo` rodando apenas uma linha:
 
