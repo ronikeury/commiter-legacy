@@ -8,9 +8,9 @@ RAW_BASE_URL="https://raw.githubusercontent.com/${REPO_SLUG}/main"
 BIN_DIR="$HOME/.local/bin"
 CONFIG_DIR="$HOME/.config/commiter"
 
-# Descobre o diretório local caso o script não esteja rodando via pipe (curl | bash)
+# Descobre o diretório local SOMENTE se não estiver rodando via pipe (curl | bash)
 SCRIPT_DIR=""
-if [ -n "${BASH_SOURCE[0]}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+if [ -n "${BASH_SOURCE[0]}" ] && [ "${BASH_SOURCE[0]}" != "bash" ] && [ -f "${BASH_SOURCE[0]}" ]; then
     SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
 
