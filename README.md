@@ -63,7 +63,7 @@ source ~/.bashrc   # ou source ~/.zshrc
 
 ```bash
 git clone https://github.com/ronikeury/commiter-legacy.git
-cd commiter
+cd commiter-legacy
 bash install.sh
 ```
 
