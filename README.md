@@ -4,10 +4,10 @@
 
 **Crie repositórios, aplique templates, sincronize alterações e faça push para o GitHub em um único comando.**
 
-[![Shell Script](https://img.shields.io/badge/Shell_Script-Bash_%7C_Zsh-121011?style=for-the-badge&logo=gnu-bash&logoColor=white)](https://github.com/ronikeury/commiter)
-[![Platform](https://img.shields.io/badge/Platform-Linux_%7C_WSL-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/ronikeury/commiter)
-[![GitHub API](https://img.shields.io/badge/GitHub-API_v3_%7C_GH_CLI-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ronikeury/commiter)
-[![License](https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge)](https://github.com/ronikeury/commiter)
+[![Shell Script](https://img.shields.io/badge/Shell_Script-Bash_%7C_Zsh-121011?style=for-the-badge&logo=gnu-bash&logoColor=white)](https://github.com/ronikeury/commiter-legacy)
+[![Platform](https://img.shields.io/badge/Platform-Linux_%7C_WSL-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/ronikeury/commiter-legacy)
+[![GitHub API](https://img.shields.io/badge/GitHub-API_v3_%7C_GH_CLI-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ronikeury/commiter-legacy)
+[![License](https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge)](https://github.com/ronikeury/commiter-legacy)
 
 [Instalação Rápida](#instalação-rápida) •
 [Recursos](#recursos) •
@@ -47,7 +47,7 @@ O **Commiter** automatiza todo o ciclo de vida do Git e da API do GitHub diretam
 Instale em qualquer distribuição Linux (Ubuntu, Debian, Arch, Fedora, WSL, etc.) sem precisar de `sudo` rodando apenas uma linha:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ronikeury/commiter/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ronikeury/commiter-legacy/main/install.sh | bash
 ```
 
 Em seguida, recarregue o perfil do seu terminal:
@@ -62,7 +62,7 @@ source ~/.bashrc   # ou source ~/.zshrc
 ### Instalação Manual (Clonando o repositório)
 
 ```bash
-git clone https://github.com/ronikeury/commiter.git
+git clone https://github.com/ronikeury/commiter-legacy.git
 cd commiter
 bash install.sh
 ```
